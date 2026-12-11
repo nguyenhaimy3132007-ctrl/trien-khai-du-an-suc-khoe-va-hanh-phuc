@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trạm Đổi Chiêu Cứu Nguy — Cộng Đồng Ẩn Danh | ĐH KHXH&NV, ĐHQG-HCM</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            sand: '#F2EDE4',
+            sage: {
+              50: '#F4F7F4',
+              100: '#E3EBE4',
+              200: '#C6D7C8',
+              300: '#9FBBA3',
+              400: '#769B7B',
+              500: '#567E5C',
+              600: '#426447',
+              700: '#36513A',
+              800: '#2D4230',
+            },
+            terracotta: {
+              50: '#FDF5F2',
+              100: '#F9EAE4',
+              400: '#D98A6C',
+              500: '#C66F4F',
+              600: '#A8573A',
+            },
+            amberwarm: {
+              50: '#FEF9EE',
+              100: '#FDF3DF',
+              500: '#D4942A',
+              600: '#B5791B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2B332C;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hiệu ứng chuyển cảnh mượt */
+    .fade-in-up {
+      animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Hiệu ứng lật/mở thẻ chiêu thức nhận được từ người lạ */
+    .card-reveal {
+      animation: cardPopReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPopReveal {
+      0% {
+        opacity: 0;
+        transform: scale(0.92) rotateX(12deg);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.015) rotateX(0deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotateX(0deg);
+      }
+    }
+
+    /* Vòng tròn nhịp thở 4-2-6 */
+    .breath-orb {
+      transition: transform 1s ease-in-out, background-color 0.8s ease;
+    }
+
+    /* Nền thẻ chiêu thức nhận được */
+    .mystery-card-bg {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F4F7F4 55%, #F9EAE4 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sage-200 selection:text-sage-800">
+
+  <!-- Toast thông báo nổi (thay thế alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2 max-w-[92vw]">
+    <div id="toast-message" class="bg-sage-800 text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-2xl shadow-lg text-center">
+      Thông báo
+    </div>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="w-full max-w-4xl mx-auto px-4 pt-5 pb-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Icon trao đổi / kết nối cộng đồng -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-lg sm:text-xl text-sage-800 leading-tight">
+              Trạm Đổi Chiêu Cứu Nguy
+            </h1>
+            <span id="live-status-dot" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 text-[10px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-sage-500 animate-pulse"></span>
+              Trực tuyến
+            </span>
+          </div>
+          <p class="text-xs text-stone-500">
+            Trạm Tín Hiệu & Đổi Chiêu Ẩn Danh • Sinh viên ĐH KHXH&NV, ĐHQG-HCM
+          </p>
+        </div>
+      </div>
+
+      <!-- Nút Góc Demo & Lý Thuyết -->
+      <button onclick="toggleDemoModal(true)" class="px-3.5 py-2 rounded-2xl bg-sand hover:bg-sage-100 text-sage-800 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 border border-sage-200/80 shadow-2xs shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sage-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+        </svg>
+        <span>Góc Demo & Lý Thuyết</span>
+      </button>
+    </div>
+
+    <!-- Thanh thống kê cộng đồng trực tiếp (Realtime) -->
+    <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-white/90 rounded-3xl p-3 sm:p-3.5 border border-sage-100 shadow-2xs">
+      <div class="flex items-center gap-2.5 px-2">
+        <div class="w-9 h-9 rounded-2xl bg-amberwarm-100 text-amberwarm-600 flex items-center justify-center shrink-0 font-bold text-sm">
+          📡
+        </div>
+        <div>
+          <p class="text-[11px] text-stone-500 font-medium">Tín hiệu trên trạm</p>
+          <p id="stat-total-signals" class="font-display font-extrabold text-base sm:text-lg text-sage-800 tabular-nums">12</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 px-2 border-l border-sage-100">
+        <div class="w-9 h-9 rounded-2xl bg-terracotta-100 text-terracotta-500 flex items-center justify-center shrink-0 font-bold text-sm">
+          ❤️
+        </div>
+        <div>
+          <p class="text-[11px] text-stone-500 font-medium">Đã thử & thấy đỡ hơn</p>
+          <p id="stat-total-hearts" class="font-display font-extrabold text-base sm:text-lg text-terracotta-600 tabular-nums">68</p>
+        </div>
+      </div>
+
+      <div class="col-span-2 sm:col-span-1 flex items-center gap-2.5 px-2 pt-2 sm:pt-0 border-t sm:border-t-0 sm:border-l border-sage-100">
+        <div class="w-9 h-9 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0 font-bold text-sm">
+          💡
+        </div>
+        <div>
+          <p class="text-[11px] text-stone-500 font-medium">Chiêu thức trong kho</p>
+          <p id="stat-total-tips" class="font-display font-extrabold text-base sm:text-lg text-sage-700 tabular-nums">15</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh chuyển Tab nhanh -->
+    <div class="mt-4 flex p-1.5 bg-sand/80 rounded-2xl border border-sage-200/60">
+      <button id="tab-btn-flow" onclick="switchMainTab('flow')" class="flex-1 py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm bg-white text-sage-800 shadow-2xs transition flex items-center justify-center gap-1.5">
+        <span>1. Thả Tín Hiệu & Bốc Chiêu</span>
+      </button>
+      <button id="tab-btn-wall" onclick="switchMainTab('wall')" class="flex-1 py-2.5 px-3 rounded-xl font-display font-bold text-xs sm:text-sm text-stone-600 hover:text-sage-800 transition flex items-center justify-center gap-1.5">
+        <span>2. Bức Tường Cộng Đồng Ẩn Danh</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="w-full max-w-4xl mx-auto px-4 py-3 flex-1 space-y-6">
+
+    <!-- ==================== TAB 1: TRẢI NGHIỆM 3 BƯỚC LIỀN MẠCH ==================== -->
+    <div id="panel-flow" class="space-y-6 fade-in-up">
+
+      <!-- Chỉ báo 3 bước nhỏ gọn -->
+      <div class="bg-white rounded-3xl p-4 border border-sage-100 shadow-2xs">
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="goFlowStep(1)" id="step-pill-1" class="p-2.5 rounded-2xl bg-sage-50 border border-sage-300 text-sage-800 font-semibold text-left transition">
+            <span class="block text-[10px] uppercase tracking-wider text-sage-600">Bước 1</span>
+            <span class="truncate block">Thả tín hiệu</span>
+          </button>
+          <button onclick="goFlowStep(2)" id="step-pill-2" class="p-2.5 rounded-2xl bg-cream/60 border border-transparent text-stone-500 font-medium text-left transition hover:border-sage-200">
+            <span class="block text-[10px] uppercase tracking-wider">Bước 2</span>
+            <span class="truncate block">Bốc chiêu & Thực hành</span>
+          </button>
+          <button onclick="goFlowStep(3)" id="step-pill-3" class="p-2.5 rounded-2xl bg-cream/60 border border-transparent text-stone-500 font-medium text-left transition hover:border-sage-200">
+            <span class="block text-[10px] uppercase tracking-wider">Bước 3</span>
+            <span class="truncate block">Gửi chiêu & Chỗ tựa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ---------- BƯỚC 1: THẢ TÍN HIỆU QUÁ TẢI HIỆN TẠI (ẨN DANH) ---------- -->
+      <section id="flow-step-1" class="bg-white rounded-3xl p-5 sm:p-7 border border-sage-100 shadow-sm fade-in-up">
+        <div class="mb-5">
+          <span class="inline-block px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold mb-2">
+            Bước 1 / 3 • Nhận diện ngay lúc này
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-sage-800">
+            Ngay lúc này, bạn đang vướng tín hiệu nào?
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-1">
+            Chọn 1 nhóm tín hiệu gần nhất với bạn và thả ẩn danh lên trạm để đổi lấy 1 chiêu cứu nguy từ người đi trước.
+          </p>
+        </div>
+
+        <!-- 3 Nhóm tín hiệu A, B, C -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+          <!-- A -->
+          <button type="button" onclick="selectSignalGroup('A')" id="group-card-A"
+            class="text-left p-4 rounded-2xl border-2 border-sage-100 bg-cream/60 hover:border-sage-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-xl bg-amberwarm-100 text-amberwarm-600 font-display font-extrabold text-base flex items-center justify-center">A</span>
+                <span class="group-check hidden px-2 py-0.5 rounded-full bg-sage-600 text-white text-[11px] font-semibold">Đang chọn</span>
+              </div>
+              <h3 class="font-bold text-sm sm:text-base text-sage-800">Dồn deadline / Ngợp đầu việc</h3>
+              <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                Nhiều bài tập, thuyết trình, lịch thi trùng hạn; rối không biết mở file nào làm trước.
+              </p>
+            </div>
+          </button>
+
+          <!-- B -->
+          <button type="button" onclick="selectSignalGroup('B')" id="group-card-B"
+            class="text-left p-4 rounded-2xl border-2 border-sage-100 bg-cream/60 hover:border-sage-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-xl bg-sage-100 text-sage-700 font-display font-extrabold text-base flex items-center justify-center">B</span>
+                <span class="group-check hidden px-2 py-0.5 rounded-full bg-sage-600 text-white text-[11px] font-semibold">Đang chọn</span>
+              </div>
+              <h3 class="font-bold text-sm sm:text-base text-sage-800">Thiếu ngủ / Mệt mỏi cơ thể</h3>
+              <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                Ngủ ít, mỏi mắt, căng vai gáy, ngồi trước bàn học nhưng đầu óc lơ mơ khó nạp chữ.
+              </p>
+            </div>
+          </button>
+
+          <!-- C -->
+          <button type="button" onclick="selectSignalGroup('C')" id="group-card-C"
+            class="text-left p-4 rounded-2xl border-2 border-sage-100 bg-cream/60 hover:border-sage-300 transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-9 h-9 rounded-xl bg-terracotta-100 text-terracotta-500 font-display font-extrabold text-base flex items-center justify-center">C</span>
+                <span class="group-check hidden px-2 py-0.5 rounded-full bg-sage-600 text-white text-[11px] font-semibold">Đang chọn</span>
+              </div>
+              <h3 class="font-bold text-sm sm:text-base text-sage-800">Tự ép bản thân / So sánh</h3>
+              <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                Cầu toàn quá mức, sợ làm chưa đủ tốt, tự trách hoặc lo lắng khi thấy bạn bè chạy nhanh.
+              </p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Ô nhập tình huống ngắn gọn (tối đa 100 ký tự) -->
+        <div class="bg-cream rounded-2xl p-4 sm:p-5 border border-sage-100 mb-5">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="signal-note-input" class="text-xs sm:text-sm font-semibold text-sage-800">
+              Mô tả nhanh tình huống lúc này (tùy chọn, ẩn danh):
+            </label>
+            <span id="signal-char-count" class="text-xs font-medium text-stone-400 tabular-nums">0 / 100</span>
+          </div>
+          <input id="signal-note-input" type="text" maxlength="100"
+            oninput="updateSignalCharCount(this.value)"
+            placeholder="VD: Tối nay còn 2 bài tiểu luận chưa chốt dàn ý, hơi ngợp..."
+            class="w-full px-4 py-3 rounded-xl bg-white border border-sage-200 text-sm text-stone-700 focus:outline-none focus:border-sage-500" />
+          <p class="text-[11px] text-stone-500 mt-2 flex items-center gap-1.5">
+            <span>🔒</span>
+            <span>Lưu ý bảo mật: Tuyệt đối không ghi tên riêng, MSSV, số điện thoại hay thông tin cá nhân nhạy cảm.</span>
+          </p>
+        </div>
+
+        <!-- Nút hành động Bước 1 -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <button type="button" onclick="drawRandomTipOnly()" class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-sand hover:bg-sage-100 text-stone-700 text-xs sm:text-sm font-semibold transition">
+            Bốc nhanh 1 chiêu mà không đăng tín hiệu
+          </button>
+
+          <button id="btn-submit-signal" type="button" onclick="submitSignalAndDraw()" disabled
+            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-sage-600 hover:bg-sage-700 disabled:bg-stone-300 disabled:cursor-not-allowed text-white font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-sm">
+            <span>Thả tín hiệu & Bốc chiêu cứu nguy</span>
+            <span>🎲</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ---------- BƯỚC 2: BỐC NGẪU NHIÊN 1 CHIÊU & THỰC HÀNH TẠI CHỖ ---------- -->
+      <section id="flow-step-2" class="hidden bg-white rounded-3xl p-5 sm:p-7 border border-sage-100 shadow-sm fade-in-up">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold mb-1.5">
+              Bước 2 / 3 • Đổi chiêu từ cộng đồng ẩn danh
+            </span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-sage-800">
+              Một sinh viên Nhân văn gửi lại cho bạn chiêu này:
+            </h2>
+          </div>
+          <button type="button" onclick="drawAnotherTip()" class="px-3.5 py-2 rounded-2xl bg-sand hover:bg-amberwarm-100 text-sage-800 text-xs font-semibold transition border border-sage-200/80 flex items-center gap-1.5">
+            <span>🔄 Bốc thẻ khác</span>
+          </button>
+        </div>
+
+        <!-- Thẻ chiêu thức bốc trúng (Hiệu ứng mở thẻ ấm áp) -->
+        <div id="drawn-tip-card" class="mystery-card-bg rounded-3xl p-5 sm:p-6 border-2 border-sage-300/80 shadow-sm mb-6 card-reveal">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="drawn-tip-badge" class="px-3 py-1 rounded-full bg-amberwarm-100 text-amberwarm-600 text-xs font-bold">
+              Nhóm A • Gỡ rối đầu việc
+            </span>
+            <span id="drawn-tip-author" class="text-xs text-stone-500 font-medium">
+              Từ: Sinh viên ẩn danh • ĐH KHXH&NV
+            </span>
+          </div>
+
+          <blockquote id="drawn-tip-text" class="font-display font-bold text-base sm:text-lg text-sage-800 leading-relaxed my-2">
+            “Tớ vừa thử tắt Wi-Fi 15 phút và chỉ viết đúng dàn ý 3 gạch đầu dòng, đỡ ngợp hẳn!”
+          </blockquote>
+
+          <div class="mt-4 pt-3 border-t border-sage-200/70 flex flex-wrap items-center justify-between gap-3">
+            <button id="btn-heart-drawn-tip" type="button" onclick="heartCurrentDrawnTip()"
+              class="px-4 py-2.5 rounded-2xl bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-600 border border-terracotta-400/40 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+              <span>❤️ Đã thử & thấy đỡ hơn</span>
+              <span id="drawn-tip-hearts-count" class="px-2 py-0.5 rounded-full bg-white text-terracotta-600 text-xs font-extrabold tabular-nums">14</span>
+            </button>
+
+            <span class="text-[11px] text-stone-500">
+              Bấm thả tim nếu chiêu này giúp bạn nhẹ đầu hơn nhé!
+            </span>
+          </div>
+        </div>
+
+        <!-- Công cụ thực hành tại chỗ 1 - 2 phút -->
+        <div class="bg-cream rounded-3xl p-4 sm:p-6 border border-sage-200/80 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-sage-800">
+                Công cụ thực hành tại chỗ (1 – 2 phút)
+              </h3>
+              <p class="text-xs text-stone-500">Chọn 1 bài tập mini bên dưới để hạ nhiệt cơ thể hoặc bắt đầu ngay 1 bước nhỏ.</p>
+            </div>
+
+            <!-- Nút chuyển công cụ A / B -->
+            <div class="flex p-1 bg-white rounded-2xl border border-sage-200 text-xs font-semibold">
+              <button id="tool-tab-breath" type="button" onclick="switchPracticeTool('breath')" class="px-3 py-1.5 rounded-xl bg-sage-600 text-white transition">
+                A. Nhịp thở 4-2-6
+              </button>
+              <button id="tool-tab-timer" type="button" onclick="switchPracticeTool('timer')" class="px-3 py-1.5 rounded-xl text-stone-600 hover:text-sage-800 transition">
+                B. Tập trung 2 phút
+              </button>
+            </div>
+          </div>
+
+          <!-- Tùy chọn A: Vòng tròn dẫn nhịp thở 4-2-6 (3 vòng) -->
+          <div id="practice-tool-breath" class="text-center py-3">
+            <div class="relative w-40 h-40 mx-auto flex items-center justify-center my-2">
+              <div class="absolute inset-0 rounded-full border-2 border-dashed border-sage-200"></div>
+              <div id="breath-orb" class="breath-orb w-24 h-24 rounded-full bg-sage-500 text-white flex flex-col items-center justify-center shadow-md" style="transform: scale(1);">
+                <span id="breath-phase" class="font-display font-bold text-sm">Sẵn sàng</span>
+                <span id="breath-sec" class="text-xs opacity-90 mt-0.5">3 vòng</span>
+              </div>
+            </div>
+            <p id="breath-status" class="text-xs font-semibold text-sage-700 mt-3 mb-3">
+              Hít vào 4s – Giữ 2s – Thở ra chậm 6s (Tổng 36 giây)
+            </p>
+            <div class="flex items-center justify-center gap-2">
+              <button id="btn-breath-start" type="button" onclick="toggleBreathing()" class="px-5 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold transition">
+                ▶ Bắt đầu thở
+              </button>
+              <button type="button" onclick="resetBreathing()" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-sage-100 text-stone-600 text-xs sm:text-sm font-medium border border-sage-200 transition">
+                Đặt lại
+              </button>
+            </div>
+          </div>
+
+          <!-- Tùy chọn B: Đồng hồ đếm ngược 2 phút làm 1 việc nhỏ nhất -->
+          <div id="practice-tool-timer" class="hidden py-3">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-sage-100">
+              <div class="text-center sm:text-left">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amberwarm-600">Quy tắc 2 phút mở màn</span>
+                <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+                  Chỉ cần làm đúng <strong>1 việc nhỏ nhất</strong> trong 120 giây (mở tài liệu, gõ tiêu đề, liệt kê 3 ý chính).
+                </p>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span id="focus-timer-display" class="font-display font-extrabold text-2xl text-sage-800 tabular-nums px-3 py-1.5 rounded-xl bg-sage-50 border border-sage-200">
+                  02:00
+                </span>
+                <button id="btn-focus-toggle" type="button" onclick="toggleFocusTimer()" class="px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition">
+                  Bấm giờ
+                </button>
+                <button type="button" onclick="resetFocusTimer()" class="px-3 py-2.5 rounded-xl bg-sand hover:bg-sage-100 text-stone-600 text-xs font-medium transition" title="Đặt lại">
+                  ↺
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Điều hướng Bước 2 -->
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
+          <button type="button" onclick="goFlowStep(1)" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-sand hover:bg-sage-100 text-stone-700 text-xs sm:text-sm font-semibold transition">
+            ← Quay lại Bước 1
+          </button>
+          <button type="button" onclick="goFlowStep(3)" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+            <span>Gửi lại 1 chiêu của bạn & Xem chỗ tựa →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ---------- BƯỚC 3: GỬI LẠI 1 CHIÊU & KÊNH HỖ TRỢ AN TOÀN ---------- -->
+      <section id="flow-step-3" class="hidden space-y-5 fade-in-up">
+        <!-- Form đóng góp 1 mẹo nhỏ vào kho chung -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 border border-sage-100 shadow-sm">
+          <span class="inline-block px-3 py-1 rounded-full bg-sage-100 text-sage-700 text-xs font-semibold mb-2">
+            Bước 3 / 3 • Gieo lại 1 mẹo nhỏ cho người đến sau
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-sage-800">
+            Bạn có mẹo nhỏ nào từng giúp mình vượt qua cơn ngợp?
+          </h2>
+          <p class="text-xs sm:text-sm text-stone-500 mt-1 mb-4">
+            Đóng góp 1 thao tác ngắn gọn (tối đa 120 ký tự) vào kho chung để sinh viên khác bốc trúng khi cần.
+          </p>
+
+          <div class="space-y-3 bg-cream p-4 sm:p-5 rounded-2xl border border-sage-100">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="new-tip-group" class="text-xs font-bold text-sage-800">Chọn nhóm phù hợp cho chiêu của bạn:</label>
+              <select id="new-tip-group" class="px-3 py-1.5 rounded-xl bg-white border border-sage-200 text-xs font-semibold text-sage-800 focus:outline-none">
+                <option value="A">[A] Dồn deadline / Ngợp đầu việc</option>
+                <option value="B">[B] Thiếu ngủ / Mệt mỏi cơ thể</option>
+                <option value="C">[C] Tự ép bản thân / So sánh</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="new-tip-input" class="text-xs font-semibold text-stone-700">Nội dung chiêu cứu nguy (hành động thực tế, tích cực):</label>
+                <span id="tip-char-count" class="text-xs text-stone-400 tabular-nums">0 / 120</span>
+              </div>
+              <textarea id="new-tip-input" rows="2" maxlength="120"
+                oninput="updateTipCharCount(this.value)"
+                placeholder="VD: Chia 1 trang tài liệu thành 3 đoạn nhỏ, đọc xong mỗi đoạn tự thưởng 1 ngụm nước mát..."
+                class="w-full px-4 py-2.5 rounded-xl bg-white border border-sage-200 text-sm text-stone-700 focus:outline-none focus:border-sage-500 resize-none"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] text-stone-500">🛡️ Hệ thống tự động lọc từ khóa tiêu cực để giữ trạm luôn an toàn.</span>
+              <button type="button" onclick="submitNewTip()" class="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold transition shadow-2xs">
+                Gửi chiêu vào kho chung ✨
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hộp Chỗ Tựa & Kết Nối Kịp Lúc (Luôn hiển thị rõ ràng) -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 border-2 border-terracotta-100 shadow-sm">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-terracotta-100 text-terracotta-500 flex items-center justify-center shrink-0 text-lg">
+              🤝
+            </div>
+            <div>
+              <h3 class="font-display text-lg font-bold text-sage-800">
+                Chỗ Tựa & Kết Nối Kịp Lúc
+              </h3>
+              <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+                Các mẹo trên trạm chỉ hỗ trợ xoay xở nhanh. Nếu tình trạng căng thẳng kéo dài hoặc vượt quá khả năng tự xử lý, hãy kết nối ngay với các kênh chuyên môn:
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- Kênh 1: Phòng CTSV / Tư vấn tâm lý USSH -->
+            <div class="p-4 rounded-2xl bg-cream border border-sage-100 flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 text-[11px] font-bold mb-1.5">Tại Trường</span>
+                <h4 class="font-bold text-sm text-sage-800">Phòng CTSV & Bộ phận Tư vấn Tâm lý</h4>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                  Trường ĐH KHXH&NV, ĐHQG-HCM (Cơ sở Đinh Tiên Hoàng & Thủ Đức) — hỗ trợ tham vấn học đường miễn phí cho sinh viên.
+                </p>
+              </div>
+              <span class="mt-3 text-[11px] font-semibold text-sage-700">Liên hệ qua Cổng thông tin Sinh viên USSH</span>
+            </div>
+
+            <!-- Kênh 2: Cố vấn học tập -->
+            <div class="p-4 rounded-2xl bg-cream border border-sage-100 flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amberwarm-100 text-amberwarm-600 text-[11px] font-bold mb-1.5">Học vụ & Tiến độ</span>
+                <h4 class="font-bold text-sm text-sage-800">Cố vấn học tập / Giảng viên</h4>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                  Trao đổi sớm khi bị quá tải tín chỉ, trùng lịch thi hoặc cần tư vấn điều chỉnh kế hoạch học tập phù hợp.
+                </p>
+              </div>
+              <span class="mt-3 text-[11px] font-semibold text-amberwarm-600">Chủ động gửi email trước hạn nộp bài</span>
+            </div>
+
+            <!-- Kênh 3: Đường dây nóng Ngày Mai -->
+            <div class="p-4 rounded-2xl bg-terracotta-50 border border-terracotta-400/40 flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-terracotta-100 text-terracotta-600 text-[11px] font-bold mb-1.5">Hỗ trợ khẩn & Lắng nghe</span>
+                <h4 class="font-bold text-sm text-sage-800">Đường dây nóng Ngày Mai</h4>
+                <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                  Kênh sơ cứu tâm lý và lắng nghe bảo mật dành cho người trẻ đang gặp khủng hoảng tinh thần.
+                </p>
+              </div>
+              <button type="button" onclick="copyHotline()" class="mt-3 w-full py-2 px-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <span>📞 Sao chép: 096 306 1414</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-sage-100 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="goFlowStep(2)" class="text-xs font-semibold text-stone-500 hover:text-sage-800">
+              ← Quay lại Bước 2
+            </button>
+            <button type="button" onclick="switchMainTab('wall')" class="text-xs font-bold text-sage-700 hover:underline">
+              Xem Bức Tường Cộng Đồng Ẩn Danh →
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2 / KHU VỰC: BỨC TƯỜNG ĐỔI CHIÊU ẨN DANH ==================== -->
+    <section id="panel-wall" class="space-y-4 fade-in-up">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-100 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sage-100">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-bold text-sage-800">
+              Bức Tường Đổi Chiêu Ẩn Danh
+            </h2>
+            <p class="text-xs text-stone-500 mt-0.5">
+              Cập nhật theo thời gian thực • Bấm thả tim để tiếp thêm động lực cho bạn đồng môn
+            </p>
+          </div>
+
+          <!-- Bộ lọc nhóm A / B / C -->
+          <div class="flex flex-wrap gap-1.5" id="wall-filter-buttons">
+            <button type="button" onclick="setWallFilter('ALL')" data-filter="ALL" class="filter-btn px-3 py-1.5 rounded-xl bg-sage-600 text-white text-xs font-semibold transition">
+              Tất cả
+            </button>
+            <button type="button" onclick="setWallFilter('A')" data-filter="A" class="filter-btn px-3 py-1.5 rounded-xl bg-cream text-stone-600 hover:bg-sage-100 text-xs font-semibold transition border border-sage-200/70">
+              [A] Deadline
+            </button>
+            <button type="button" onclick="setWallFilter('B')" data-filter="B" class="filter-btn px-3 py-1.5 rounded-xl bg-cream text-stone-600 hover:bg-sage-100 text-xs font-semibold transition border border-sage-200/70">
+              [B] Mệt mỏi
+            </button>
+            <button type="button" onclick="setWallFilter('C')" data-filter="C" class="filter-btn px-3 py-1.5 rounded-xl bg-cream text-stone-600 hover:bg-sage-100 text-xs font-semibold transition border border-sage-200/70">
+              [C] Tự ép mình
+            </button>
+          </div>
+        </div>
+
+        <!-- Danh sách thẻ cộng đồng -->
+        <div id="community-wall-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-4">
+          <!-- Render động từ Firestore / dữ liệu mồi -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="w-full max-w-4xl mx-auto px-4 py-5 text-center text-xs text-stone-400">
+    <p>Dự án môn <strong>Sức khỏe và Hạnh phúc</strong> • Trường ĐH KHXH&NV, ĐHQG-HCM</p>
+    <p class="mt-0.5">Hoạt động hỗ trợ thực hành ứng phó cơ bản & kết nối đồng đẳng ẩn danh, không thu thập dữ liệu nhạy cảm.</p>
+  </footer>
+
+  <!-- ==================== MODAL: GÓC DEMO & LÝ THUYẾT ==================== -->
+  <div id="demo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/45 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-xl border border-sage-100 my-auto fade-in-up">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-sage-100">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 text-[11px] font-bold uppercase tracking-wider mb-1">
+            Tài liệu thuyết trình & Bảo vệ dự án
+          </span>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-sage-800">
+            Cơ sở lý thuyết & Đạo đức của “Trạm Đổi Chiêu Cứu Nguy”
+          </h3>
+        </div>
+        <button type="button" onclick="toggleDemoModal(false)" class="w-9 h-9 rounded-full bg-sand hover:bg-sage-100 text-stone-600 flex items-center justify-center shrink-0 transition" aria-label="Đóng">
+          ✕
+        </button>
+      </div>
+
+      <div class="py-4 space-y-3.5 text-xs sm:text-sm text-stone-700 max-h-[68vh] overflow-y-auto pr-1">
+        <div class="p-4 rounded-2xl bg-cream border border-sage-100">
+          <p class="font-bold text-sage-800 mb-1">Vì sao thiết kế mô hình Đổi Chiêu Ẩn Danh thay vì diễn đàn tâm sự buồn?</p>
+          <p class="text-stone-600 leading-relaxed">
+            Sinh viên đại học đã biết khái niệm “stress là gì”, nhưng thường bỏ qua tín hiệu quá tải ban đầu và ngại tìm hỗ trợ. Mô hình này <strong>không khai thác tổn thương sâu</strong> hay để người dùng bình luận tự do gây lây lan tiêu cực, mà tập trung trao đổi <strong>thao tác ứng phó thực tế ngắn gọn</strong> ngay thời điểm hiện tại.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-sage-200/80 bg-white">
+          <h4 class="font-bold text-sage-800 mb-1.5">1. Vận dụng Mô hình Stress & Ứng phó (Lazarus & Folkman, 1984)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-stone-600">
+            <li><strong>Đánh giá nhận thức (Cognitive Appraisal):</strong> Bước 1 giúp người học gọi tên đúng tác nhân/tín hiệu quá tải ngay lúc này (A: đầu việc, B: thể chất, C: tự ép bản thân).</li>
+            <li><strong>Chiến lược ứng phó (Problem-focused & Emotion-focused Coping):</strong> Bước 2 cung cấp đồng thời thao tác xử lý đầu việc (tách 1 việc nhỏ 2 phút) và điều hòa cảm xúc (nhịp thở 4-2-6).</li>
+            <li><strong>Nguồn lực ứng phó xã hội (Social Coping Resources):</strong> Bước 2 & 3 kích hoạt hỗ trợ đồng đẳng ẩn danh và kết nối kênh tư vấn chuyên môn của nhà trường.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-sage-200/80 bg-white">
+          <h4 class="font-bold text-sage-800 mb-1.5">2. Vận dụng Mô hình COM-B (Michie và cs., 2011)</h4>
+          <ul class="list-disc pl-5 space-y-1 text-stone-600">
+            <li><strong>Khả năng (Capability):</strong> Học nhanh mẹo thực tế từ bạn đồng môn và thực hành ngay qua bộ đếm trực quan trên web.</li>
+            <li><strong>Cơ hội (Opportunity):</strong> Tạo không gian trực tuyến mở 24/7, không rào cản định kiến nhờ cơ chế ẩn danh hoàn toàn.</li>
+            <li><strong>Động lực (Motivation):</strong> Tạo hứng thú thông qua cơ chế “bốc thẻ ngẫu nhiên” và cảm giác được đồng cảm khi thấy số lượt “Đã thử & thấy đỡ hơn” tăng theo thời gian thực.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-terracotta-50 border border-terracotta-100">
+          <h4 class="font-bold text-terracotta-600 mb-1">3. Nguyên tắc an toàn & Đạo đức dự án</h4>
+          <p class="text-stone-600 leading-relaxed">
+            Không thu thập tên thật, MSSV hay thông tin y tế/tâm lý nhạy cảm; không chẩn đoán bệnh lý; có bộ lọc từ khóa tiêu cực tự động và luôn hiển thị rõ kênh chuyển tuyến chuyên môn (Phòng CTSV/Tư vấn tâm lý ĐH KHXH&NV, Đường dây nóng Ngày Mai).
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-sage-100 flex justify-end">
+        <button type="button" onclick="toggleDemoModal(false)" class="px-5 py-2.5 rounded-2xl bg-sage-600 hover:bg-sage-700 text-white text-xs sm:text-sm font-semibold transition">
+          Đã hiểu • Quay lại trạm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & LOGIC ỨNG DỤNG ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, updateDoc, increment, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== DỮ LIỆU MỒI THỰC TẾ CỦA SINH VIÊN NHÂN VĂN ====================
+    const SEED_CARDS = [
+      {
+        id: 'seed-1',
+        group: 'A',
+        signalText: 'Tuần này 3 môn báo cáo nhóm cùng lúc, mở laptop lên là thấy ngợp.',
+        tipText: 'Tớ tắt Wi-Fi 15 phút, lấy giấy nháp gạch đúng 3 ý chính cho phần mở bài trước rồi mới mở mạng lại.',
+        hearts: 18,
+        createdAt: Date.now() - 1000 * 60 * 25,
+        isSeed: true
+      },
+      {
+        id: 'seed-2',
+        group: 'B',
+        signalText: 'Thức khuya chạy bài nên sáng nay mắt mờ và đau cứng hai bên vai gáy.',
+        tipText: 'Đứng dậy vươn vai 60 giây, nhìn ra cửa sổ xa và uống hết một ly nước ấm trước khi ngồi vào bàn.',
+        hearts: 14,
+        createdAt: Date.now() - 1000 * 60 * 50,
+        isSeed: true
+      },
+      {
+        id: 'seed-3',
+        group: 'C',
+        signalText: 'Thấy bạn bè nộp bài sớm còn mình mới viết được nửa trang nên tự trách bản thân.',
+        tipText: 'Tự nhủ: “Bản nháp đầu tiên chỉ cần hoàn thành, chưa cần hoàn hảo.” Viết xong rồi sửa sau sẽ nhẹ đầu hơn nhiều!',
+        hearts: 21,
+        createdAt: Date.now() - 1000 * 60 * 95,
+        isSeed: true
+      },
+      {
+        id: 'seed-4',
+        group: 'A',
+        signalText: 'Danh sách việc cần làm dài quá khiến mình cứ lướt điện thoại trì hoãn mãi.',
+        tipText: 'Chọn duy nhất 1 việc nhỏ mất dưới 5 phút (như đặt tên file, tạo mục lục) để phá vỡ cảm giác ì ạch.',
+        hearts: 15,
+        createdAt: Date.now() - 1000 * 60 * 140,
+        isSeed: true
+      },
+      {
+        id: 'seed-5',
+        group: 'B',
+        signalText: 'Ngồi học liên tục 3 tiếng ở thư viện làm đầu óc lơ mơ, đọc mãi không hiểu.',
+        tipText: 'Thở nhịp 4-2-6 đủ 3 vòng và nhắm mắt nghỉ 3 phút, sau đó chia bài đọc thành từng đoạn ngắn 1 trang.',
+        hearts: 11,
+        createdAt: Date.now() - 1000 * 60 * 210,
+        isSeed: true
+      },
+      {
+        id: 'seed-6',
+        group: 'C',
+        signalText: 'Áp lực điểm số học kỳ này làm mình lo lắng trước giờ thuyết trình.',
+        tipText: 'Tạm thoát mạng xã hội 2 tiếng trước giờ lên lớp và tập nói thử 3 câu mở đầu thật chậm để lấy bình tĩnh.',
+        hearts: 16,
+        createdAt: Date.now() - 1000 * 60 * 300,
+        isSeed: true
+      }
+    ];
+
+    const GROUP_META = {
+      A: {
+        badge: 'Nhóm A • Dồn deadline',
+        badgeClass: 'bg-amberwarm-100 text-amberwarm-600'
+      },
+      B: {
+        badge: 'Nhóm B • Mệt mỏi cơ thể',
+        badgeClass: 'bg-sage-100 text-sage-700'
+      },
+      C: {
+        badge: 'Nhóm C • Tự ép bản thân',
+        badgeClass: 'bg-terracotta-100 text-terracotta-600'
+      }
+    };
+
+    // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'uss-rescue-station';
+    let firestoreCards = [];
+    let seedHeartsLocal = {}; // Lưu tim tạm cho dữ liệu mồi trên phiên hiện tại
+    let heartedIds = new Set(); // Chống bấm tim trùng lặp liên tục trong phiên
+
+    let appState = {
+      selectedGroup: null,
+      signalNote: '',
+      currentDrawnCard: SEED_CARDS[0],
+      wallFilter: 'ALL',
+      activeTab: 'flow'
+    };
+
+    // Bộ đếm nhịp thở & tập trung 2 phút
+    let breathTimer = null;
+    let breathActive = false;
+    let focusTimer = null;
+    let focusActive = false;
+    let focusSecondsLeft = 120;
+
+    // ==================== KHỞI TẠO FIREBASE (THEO ĐÚNG QUY TẮC BẮT BUỘC) ====================
+    async function initFirebaseAndRealtime() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('Không tìm thấy cấu hình Firebase môi trường');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Luôn đăng nhập trước khi truy vấn Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            subscribeRealtimeCards();
+          }
+        });
+      } catch (err) {
+        // Fallback mượt mà nếu chạy ngoại tuyến / preview chưa cấu hình biến môi trường
+        console.warn('Chạy ở chế độ dữ liệu mẫu cục bộ:', err.message);
+        updateStatsAndWall();
+      }
+    }
+
+    // RULE 1 & RULE 2: Đường dẫn chuẩn /artifacts/{appId}/public/data/{collectionName}, không dùng orderBy/where phức tạp
+    function subscribeRealtimeCards() {
+      if (!db || !currentUser) return;
+      const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rescue_cards');
+
+      onSnapshot(
+        cardsCol,
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            items.push({
+              id: docSnap.id,
+              group: data.group || 'A',
+              signalText: data.signalText || '',
+              tipText: data.tipText || '',
+              hearts: typeof data.hearts === 'number' ? data.hearts : 1,
+              createdAt: data.createdAt || Date.now(),
+              isSeed: false
+            });
+          });
+          // Sắp xếp mới nhất lên đầu bằng JS trong bộ nhớ
+          items.sort((a, b) => b.createdAt - a.createdAt);
+          firestoreCards = items;
+          updateStatsAndWall();
+        },
+        (error) => {
+          console.error('Lỗi đồng bộ thời gian thực Firestore:', error);
+        }
+      );
+    }
+
+    // Hợp nhất thẻ từ Firestore và bộ dữ liệu mồi
+    function getAllCards() {
+      const enrichedSeeds = SEED_CARDS.map((s) => ({
+        ...s,
+        hearts: s.hearts + (seedHeartsLocal[s.id] || 0)
+      }));
+      return [...firestoreCards, ...enrichedSeeds];
+    }
+
+    // ==================== BỘ LỌC AN TOÀN NỘI DUNG TÍCH CỰC ====================
+    const BLOCKED_KEYWORDS = [
+      'tự tử', 'tự sát', 'rạch tay', 'kết liễu', 'muốn chết', 'chết đi', 'nhảy lầu',
+      'ngu ngốc', 'vô dụng', 'chửi', 'đm', 'vcl', 'cc'
+    ];
+
+    function isContentSafe(text) {
+      if (!text) return true;
+      const lower = text.toLowerCase();
+      return !BLOCKED_KEYWORDS.some((kw) => lower.includes(kw));
+    }
+
+    // ==================== TIỆN ÍCH TOAST ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // ==================== CHUYỂN TAB & ĐIỀU HƯỚNG BƯỚC ====================
+    window.switchMainTab = function (tabName) {
+      appState.activeTab = tabName;
+      const flowPanel = document.getElementById('panel-flow');
+      const wallPanel = document.getElementById('panel-wall');
+      const btnFlow = document.getElementById('tab-btn-flow');
+      const btnWall = document.getElementById('tab-btn-wall');
+
+      if (tabName === 'flow') {
+        flowPanel.classList.remove('hidden');
+        btnFlow.classList.add('bg-white', 'text-sage-800', 'shadow-2xs');
+        btnFlow.classList.remove('text-stone-600');
+        btnWall.classList.remove('bg-white', 'text-sage-800', 'shadow-2xs');
+        btnWall.classList.add('text-stone-600');
+      } else {
+        flowPanel.classList.add('hidden');
+        btnWall.classList.add('bg-white', 'text-sage-800', 'shadow-2xs');
+        btnWall.classList.remove('text-stone-600');
+        btnFlow.classList.remove('bg-white', 'text-sage-800', 'shadow-2xs');
+        btnFlow.classList.add('text-stone-600');
+      }
+      wallPanel.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.goFlowStep = function (stepNumber) {
+      stopAllTimers();
+      [1, 2, 3].forEach((n) => {
+        const sec = document.getElementById(`flow-step-${n}`);
+        const pill = document.getElementById(`step-pill-${n}`);
+        if (n === stepNumber) {
+          sec.classList.remove('hidden');
+          pill.classList.add('bg-sage-50', 'border-sage-300', 'text-sage-800', 'font-semibold');
+          pill.classList.remove('bg-cream/60', 'border-transparent', 'text-stone-500', 'font-medium');
+        } else {
+          sec.classList.add('hidden');
+          pill.classList.remove('bg-sage-50', 'border-sage-300', 'text-sage-800', 'font-semibold');
+          pill.classList.add('bg-cream/60', 'border-transparent', 'text-stone-500', 'font-medium');
+        }
+      });
+    };
+
+    // ==================== BƯỚC 1: CHỌN NHÓM TÍN HIỆU & GỬI ====================
+    window.selectSignalGroup = function (groupCode) {
+      appState.selectedGroup = groupCode;
+      ['A', 'B', 'C'].forEach((code) => {
+        const card = document.getElementById(`group-card-${code}`);
+        const badge = card.querySelector('.group-check');
+        if (code === groupCode) {
+          card.classList.remove('border-sage-100', 'bg-cream/60');
+          card.classList.add('border-sage-600', 'bg-sage-50/90', 'shadow-2xs');
+          badge.classList.remove('hidden');
+        } else {
+          card.classList.add('border-sage-100', 'bg-cream/60');
+          card.classList.remove('border-sage-600', 'bg-sage-50/90', 'shadow-2xs');
+          badge.classList.add('hidden');
+        }
+      });
+      document.getElementById('btn-submit-signal').disabled = false;
+      document.getElementById('new-tip-group').value = groupCode;
+    };
+
+    window.updateSignalCharCount = function (val) {
+      appState.signalNote = val;
+      document.getElementById('signal-char-count').textContent = `${val.length} / 100`;
+    };
+
+    window.submitSignalAndDraw = async function () {
+      if (!appState.selectedGroup) {
+        showToast('Bạn hãy chọn 1 nhóm tín hiệu (A, B hoặc C) trước nhé!');
+        return;
+      }
+
+      const rawNote = document.getElementById('signal-note-input').value.trim();
+      if (!isContentSafe(rawNote)) {
+        showToast('Nội dung có từ ngữ chưa phù hợp. Nếu đang quá tải nặng, hãy liên hệ kênh hỗ trợ bên dưới nhé!');
+        return;
+      }
+
+      // Nếu người dùng có nhập mô tả tình huống, lưu tín hiệu ẩn danh lên Firestore
+      if (rawNote.length > 0 && db && currentUser) {
+        try {
+          const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rescue_cards');
+          await addDoc(cardsCol, {
+            group: appState.selectedGroup,
+            signalText: rawNote,
+            tipText: '',
+            hearts: 1,
+            createdAt: Date.now()
+          });
+          showToast('Đã thả tín hiệu ẩn danh lên trạm!');
+        } catch (err) {
+          console.error('Lỗi lưu tín hiệu:', err);
+        }
+      } else if (rawNote.length > 0) {
+        // Fallback cục bộ khi chưa kết nối Firestore
+        firestoreCards.unshift({
+          id: `local-${Date.now()}`,
+          group: appState.selectedGroup,
+          signalText: rawNote,
+          tipText: '',
+          hearts: 1,
+          createdAt: Date.now(),
+          isSeed: false
+        });
+        updateStatsAndWall();
+      }
+
+      pickRandomTipCard(appState.selectedGroup);
+      goFlowStep(2);
+    };
+
+    window.drawRandomTipOnly = function () {
+      pickRandomTipCard(appState.selectedGroup);
+      goFlowStep(2);
+    };
+
+    // ==================== BƯỚC 2: BỐC NGẪU NHIÊN CHIÊU CỨU NGUY ====================
+    function pickRandomTipCard(preferredGroup) {
+      const allWithTips = getAllCards().filter((c) => c.tipText && c.tipText.trim().length > 0);
+      let pool = preferredGroup
+        ? allWithTips.filter((c) => c.group === preferredGroup)
+        : allWithTips;
+
+      if (pool.length === 0) pool = allWithTips;
+
+      // Tránh bốc trùng thẻ vừa xem nếu kho có nhiều hơn 1 thẻ
+      if (pool.length > 1 && appState.currentDrawnCard) {
+        const filtered = pool.filter((c) => c.id !== appState.currentDrawnCard.id);
+        if (filtered.length > 0) pool = filtered;
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)] || SEED_CARDS[0];
+      appState.currentDrawnCard = chosen;
+      renderDrawnCard(chosen);
+    }
+
+    window.drawAnotherTip = function () {
+      pickRandomTipCard(appState.selectedGroup);
+      showToast('Đã bốc một chiêu cứu nguy mới từ trạm!');
+    };
+
+    function renderDrawnCard(card) {
+      const cardBox = document.getElementById('drawn-tip-card');
+      const badgeEl = document.getElementById('drawn-tip-badge');
+      const textEl = document.getElementById('drawn-tip-text');
+      const countEl = document.getElementById('drawn-tip-hearts-count');
+
+      // Kích hoạt lại animation lật thẻ
+      cardBox.classList.remove('card-reveal');
+      void cardBox.offsetWidth;
+      cardBox.classList.add('card-reveal');
+
+      const meta = GROUP_META[card.group] || GROUP_META.A;
+      badgeEl.className = `px-3 py-1 rounded-full text-xs font-bold ${meta.badgeClass}`;
+      badgeEl.textContent = meta.badge;
+      textEl.textContent = `“${card.tipText}”`;
+      countEl.textContent = card.hearts;
+    }
+
+    window.heartCurrentDrawnTip = async function () {
+      if (!appState.currentDrawnCard) return;
+      await incrementHeartForCard(appState.currentDrawnCard.id);
+    };
+
+    // ==================== CÔNG CỤ THỰC HÀNH TẠI CHỖ (NHỊP THỞ & 2 PHÚT) ====================
+    window.switchPracticeTool = function (tool) {
+      stopAllTimers();
+      const breathBox = document.getElementById('practice-tool-breath');
+      const timerBox = document.getElementById('practice-tool-timer');
+      const btnBreath = document.getElementById('tool-tab-breath');
+      const btnTimer = document.getElementById('tool-tab-timer');
+
+      if (tool === 'breath') {
+        breathBox.classList.remove('hidden');
+        timerBox.classList.add('hidden');
+        btnBreath.classList.add('bg-sage-600', 'text-white');
+        btnBreath.classList.remove('text-stone-600');
+        btnTimer.classList.remove('bg-sage-600', 'text-white');
+        btnTimer.classList.add('text-stone-600');
+      } else {
+        breathBox.classList.add('hidden');
+        timerBox.classList.remove('hidden');
+        btnTimer.classList.add('bg-sage-600', 'text-white');
+        btnTimer.classList.remove('text-stone-600');
+        btnBreath.classList.remove('bg-sage-600', 'text-white');
+        btnBreath.classList.add('text-stone-600');
+      }
+    };
+
+    window.toggleBreathing = function () {
+      const btn = document.getElementById('btn-breath-start');
+      if (breathActive) {
+        stopAllTimers();
+        btn.textContent = '▶ Tiếp tục thở';
+        return;
+      }
+
+      breathActive = true;
+      btn.textContent = '⏸ Tạm dừng';
+      let elapsed = 0;
+      const total = 36; // 3 vòng x 12s
+
+      const tick = () => {
+        const orb = document.getElementById('breath-orb');
+        const phase = document.getElementById('breath-phase');
+        const sec = document.getElementById('breath-sec');
+        const status = document.getElementById('breath-status');
+
+        if (elapsed >= total) {
+          stopAllTimers();
+          orb.style.transform = 'scale(1)';
+          phase.textContent = 'Hoàn thành!';
+          sec.textContent = 'Nhẹ nhõm hơn';
+          status.textContent = 'Bạn đã hoàn thành 3 vòng thở 4-2-6!';
+          btn.textContent = '✓ Đã xong 3 vòng';
+          showToast('Tuyệt vời! Bạn vừa hoàn thành 3 vòng thở hạ nhiệt.');
+          return;
+        }
+
+        const round = Math.floor(elapsed / 12) + 1;
+        const inRound = elapsed % 12;
+        status.textContent = `Đang thực hành: Vòng ${round} / 3`;
+
+        if (inRound < 4) {
+          orb.style.transform = 'scale(1.5)';
+          orb.style.backgroundColor = '#567E5C';
+          phase.textContent = 'Hít vào...';
+          sec.textContent = `${4 - inRound}s`;
+        } else if (inRound < 6) {
+          orb.style.transform = 'scale(1.5)';
+          orb.style.backgroundColor = '#36513A';
+          phase.textContent = 'Giữ hơi...';
+          sec.textContent = `${6 - inRound}s`;
+        } else {
+          orb.style.transform = 'scale(1.0)';
+          orb.style.backgroundColor = '#769B7B';
+          phase.textContent = 'Thở ra...';
+          sec.textContent = `${12 - inRound}s`;
+        }
+        elapsed += 1;
+      };
+
+      tick();
+      breathTimer = setInterval(tick, 1000);
+    };
+
+    window.resetBreathing = function () {
+      stopAllTimers();
+      const orb = document.getElementById('breath-orb');
+      orb.style.transform = 'scale(1)';
+      orb.style.backgroundColor = '#567E5C';
+      document.getElementById('breath-phase').textContent = 'Sẵn sàng';
+      document.getElementById('breath-sec').textContent = '3 vòng';
+      document.getElementById('breath-status').textContent = 'Hít vào 4s – Giữ 2s – Thở ra chậm 6s (Tổng 36 giây)';
+      document.getElementById('btn-breath-start').textContent = '▶ Bắt đầu thở';
+    };
+
+    window.toggleFocusTimer = function () {
+      const btn = document.getElementById('btn-focus-toggle');
+      if (focusActive) {
+        clearInterval(focusTimer);
+        focusActive = false;
+        btn.textContent = 'Tiếp tục';
+        return;
+      }
+
+      if (focusSecondsLeft <= 0) focusSecondsLeft = 120;
+      focusActive = true;
+      btn.textContent = 'Tạm dừng';
+
+      focusTimer = setInterval(() => {
+        focusSecondsLeft -= 1;
+        const disp = document.getElementById('focus-timer-display');
+        if (focusSecondsLeft <= 0) {
+          clearInterval(focusTimer);
+          focusActive = false;
+          disp.textContent = '00:00';
+          btn.textContent = 'Xong 2 phút!';
+          showToast('Chúc mừng! Bạn đã hoàn thành 2 phút mở màn việc nhỏ nhất.');
+          return;
+        }
+        const m = String(Math.floor(focusSecondsLeft / 60)).padStart(2, '0');
+        const s = String(focusSecondsLeft % 60).padStart(2, '0');
+        disp.textContent = `m:{s}`;
+      }, 1000);
+    };
+
+    window.resetFocusTimer = function () {
+      clearInterval(focusTimer);
+      focusActive = false;
+      focusSecondsLeft = 120;
+      document.getElementById('focus-timer-display').textContent = '02:00';
+      document.getElementById('btn-focus-toggle').textContent = 'Bấm giờ';
+    };
+
+    function stopAllTimers() {
+      if (breathTimer) clearInterval(breathTimer);
+      breathTimer = null;
+      breathActive = false;
+
+      if (focusTimer) clearInterval(focusTimer);
+      focusTimer = null;
+      focusActive = false;
+    }
+
+    // ==================== BƯỚC 3: ĐÓNG GÓP CHIÊU MỚI & SAO CHÉP HOTLINE ====================
+    window.updateTipCharCount = function (val) {
+      document.getElementById('tip-char-count').textContent = `${val.length} / 120`;
+    };
+
+    window.submitNewTip = async function () {
+      const group = document.getElementById('new-tip-group').value;
+      const tipText = document.getElementById('new-tip-input').value.trim();
+
+      if (tipText.length < 8) {
+        showToast('Bạn hãy viết chiêu cứu nguy rõ hơn một chút (tối thiểu 8 ký tự) nhé!');
+        return;
+      }
+
+      if (!isContentSafe(tipText)) {
+        showToast('Nội dung có từ khóa chưa phù hợp. Hãy chia sẻ một thao tác thực tế, tích cực nhé!');
+        return;
+      }
+
+      const signalText = appState.signalNote && appState.signalNote.trim().length > 0
+        ? appState.signalNote.trim()
+        : '';
+
+      if (db && currentUser) {
+        try {
+          const cardsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rescue_cards');
+          await addDoc(cardsCol, {
+            group,
+            signalText,
+            tipText,
+            hearts: 1,
+            createdAt: Date.now()
+          });
+          document.getElementById('new-tip-input').value = '';
+          updateTipCharCount('');
+          showToast('Cảm ơn bạn! Chiêu cứu nguy đã được đưa lên Bức Tường Cộng Đồng ❤️');
+        } catch (err) {
+          console.error('Lỗi gửi chiêu mới:', err);
+          showToast('Không thể gửi lúc này, bạn thử lại sau giây lát nhé!');
+        }
+      } else {
+        firestoreCards.unshift({
+          id: `local-tip-${Date.now()}`,
+          group,
+          signalText,
+          tipText,
+          hearts: 1,
+          createdAt: Date.now(),
+          isSeed: false
+        });
+        document.getElementById('new-tip-input').value = '';
+        updateTipCharCount('');
+        updateStatsAndWall();
+        showToast('Cảm ơn bạn! Chiêu cứu nguy đã được thêm vào Bức Tường ❤️');
+      }
+    };
+
+    window.copyHotline = function () {
+      const temp = document.createElement('textarea');
+      temp.value = '0963061414';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép số Đường dây nóng Ngày Mai: 096 306 1414');
+      } catch (e) {
+        showToast('Số Đường dây nóng Ngày Mai: 096 306 1414');
+      }
+      document.body.removeChild(temp);
+    };
+
+    // ==================== BỨC TƯỜNG CỘNG ĐỒNG & THẢ TIM REALTIME ====================
+    window.setWallFilter = function (filterCode) {
+      appState.wallFilter = filterCode;
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        if (btn.dataset.filter === filterCode) {
+          btn.classList.add('bg-sage-600', 'text-white');
+          btn.classList.remove('bg-cream', 'text-stone-600');
+        } else {
+          btn.classList.remove('bg-sage-600', 'text-white');
+          btn.classList.add('bg-cream', 'text-stone-600');
+        }
+      });
+      updateStatsAndWall();
+    };
+
+    window.incrementHeartForCard = async function (cardId) {
+      if (heartedIds.has(cardId)) {
+        showToast('Bạn đã thả tim đồng cảm cho thẻ này rồi ❤️');
+        return;
+      }
+      heartedIds.add(cardId);
+
+      // Cập nhật ngay trên thẻ đang bốc ở Bước 2 nếu trùng ID
+      if (appState.currentDrawnCard && appState.currentDrawnCard.id === cardId) {
+        appState.currentDrawnCard.hearts += 1;
+        document.getElementById('drawn-tip-hearts-count').textContent = appState.currentDrawnCard.hearts;
+      }
+
+      if (cardId.startsWith('seed-')) {
+        seedHeartsLocal[cardId] = (seedHeartsLocal[cardId] || 0) + 1;
+        updateStatsAndWall();
+        showToast('Đã gửi 1 tim đồng cảm ❤️');
+        return;
+      }
+
+      if (db && currentUser && !cardId.startsWith('local-')) {
+        try {
+          const cardDoc = doc(db, 'artifacts', appId, 'public', 'data', 'rescue_cards', cardId);
+          await updateDoc(cardDoc, {
+            hearts: increment(1)
+          });
+          showToast('Đã gửi 1 tim đồng cảm lên trạm ❤️');
+        } catch (err) {
+          console.error('Lỗi cập nhật lượt tim:', err);
+        }
+      } else {
+        const found = firestoreCards.find((c) => c.id === cardId);
+        if (found) found.hearts += 1;
+        updateStatsAndWall();
+        showToast('Đã gửi 1 tim đồng cảm ❤️');
+      }
+    };
+
+    function formatRelativeTime(timestamp) {
+      const diffMins = Math.max(1, Math.floor((Date.now() - timestamp) / 60000));
+      if (diffMins < 60) return `${diffMins} phút trước`;
+      const diffHours = Math.floor(diffMins / 60);
+      if (diffHours < 24) return `${diffHours} giờ trước`;
+      return `${Math.floor(diffHours / 24)} ngày trước`;
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function updateStatsAndWall() {
+      const allCards = getAllCards();
+
+      // Cập nhật thống kê realtime trên cùng
+      const totalSignals = allCards.length;
+      const totalHearts = allCards.reduce((sum, item) => sum + (item.hearts || 0), 0);
+      const totalTips = allCards.filter((item) => item.tipText && item.tipText.trim().length > 0).length;
+
+      document.getElementById('stat-total-signals').textContent = totalSignals;
+      document.getElementById('stat-total-hearts').textContent = totalHearts;
+      document.getElementById('stat-total-tips').textContent = totalTips;
+
+      // Lọc danh sách cho Bức Tường Cộng Đồng
+      const filtered = appState.wallFilter === 'ALL'
+        ? allCards
+        : allCards.filter((c) => c.group === appState.wallFilter);
+
+      const grid = document.getElementById('community-wall-grid');
+      grid.innerHTML = '';
+
+      filtered.forEach((card) => {
+        const meta = GROUP_META[card.group] || GROUP_META.A;
+        const isHearted = heartedIds.has(card.id);
+
+        const article = document.createElement('article');
+        article.className = 'p-4 sm:p-5 rounded-2xl bg-cream/80 border border-sage-100 hover:border-sage-300 transition flex flex-col justify-between gap-3';
+
+        const signalHTML = card.signalText
+          ? `<div class="text-xs text-stone-500 bg-white/80 px-3 py-2 rounded-xl border border-sage-100/80">
+               <span class="font-semibold text-stone-600">Tín hiệu:</span> “${escapeHTML(card.signalText)}”
+             </div>`
+          : '';
+
+        const tipHTML = card.tipText
+          ? `<p class="text-sm font-semibold text-sage-800 leading-relaxed">
+               💡 “${escapeHTML(card.tipText)}”
+             </p>`
+          : `<p class="text-xs italic text-stone-500">
+               Đang chờ chiêu cứu nguy từ cộng đồng...
+             </p>`;
+
+        article.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${meta.badgeClass}">
+                ${meta.badge}
+              </span>
+              <span class="text-[11px] text-stone-400">
+                Ẩn danh • ${formatRelativeTime(card.createdAt)}
+              </span>
+            </div>
+            ${signalHTML}
+            ${tipHTML}
+          </div>
+
+          <div class="pt-2 border-t border-sage-200/60 flex items-center justify-between">
+            <button type="button" onclick="incrementHeartForCard('${card.id}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+                isHearted
+                  ? 'bg-terracotta-500 text-white'
+                  : 'bg-white hover:bg-terracotta-50 text-terracotta-600 border border-terracotta-100'
+              }">
+              <span>❤️ Thấy hữu ích / Đã thử</span>
+              <span class="tabular-nums">${card.hearts}</span>
+            </button>
+            <span class="text-[11px] text-stone-400">USSH</span>
+          </div>
+        `;
+        grid.appendChild(article);
+      });
+    }
+
+    // ==================== MODAL DEMO ====================
+    window.toggleDemoModal = function (show) {
+      const modal = document.getElementById('demo-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    };
+
+    // Khởi chạy ứng dụng khi tải trang
+    window.addEventListener('DOMContentLoaded', () => {
+      updateStatsAndWall();
+      initFirebaseAndRealtime();
+    });
+  </script>
+</body>
+</html>
+
+
